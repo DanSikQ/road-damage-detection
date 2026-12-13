@@ -1,0 +1,36 @@
+# Датасеты
+/dataset/
+/dataset_china/
+/data/
+
+# Виртуальное окружение
+.venv/
+venv/
+.idea/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+
+# Локальные результаты обучения
+/runs/
+/mlflow_data/
+mlruns/
+
+# Веса моделей, кроме итоговой
+*.pt
+!/models/road_damage_final.pt
+
+# Временные файлы
+*.cache
+*.log
+*.zip
+*.tmp
+invalid_test.txt
+
+# Посторонние проекты
+/dz1/
+
+# Конфиденциальные данные
+.env
+.env.*
+!.env.example

@@ -1,0 +1,5 @@
+class_name,train,valid,test,total
+alligator_crack,565,124,118,807
+longitudinal_crack,1429,296,299,2024
+pothole,579,140,119,838
+transverse_crack,613,132,134,879

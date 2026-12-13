@@ -1,0 +1,71 @@
+services:
+  mlflow:
+    build: .
+    image: road-damage:1.0
+    ports:
+      - "127.0.0.1:5001:5000"
+    volumes:
+      - ./mlflow_data:/tracking
+    command:
+      - mlflow
+      - server
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+      - --backend-store-uri
+      - sqlite:////tracking/mlflow.db
+      - --artifacts-destination
+      - /tracking/artifacts
+      - --allowed-hosts
+      - "mlflow:5000,localhost:*,127.0.0.1:*"
+
+  train:
+    build: .
+    image: road-damage:1.0
+    gpus: all
+    shm_size: "2gb"
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      DATA_DIR: /app/dataset_china/data
+      MANIFEST_PATH: /app/dataset_china_manifest.txt
+      MODEL_NAME: yolo11s.pt
+      EPOCHS: "100"
+      IMGSZ: "640"
+      BATCH: "16"
+      PATIENCE: "25"
+      WORKERS: "4"
+      SEED: "42"
+      OPTIMIZER: auto
+      TARGET_MAP50: "0.85"
+      RUN_NAME: yolo11s_china_v1
+    volumes:
+      - ./dataset:/app/dataset:ro
+      - ./dataset_china:/app/dataset_china:ro
+      - ./models:/app/models
+      - ./runs:/app/runs
+      - ./dataset_manifest.txt:/app/dataset_manifest.txt:ro
+      - ./dataset_china_manifest.txt:/app/dataset_china_manifest.txt:ro
+    depends_on:
+      - mlflow
+    command: python train.py
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: road-damage-api:1.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MODEL_PATH: /app/models/road_damage_final.pt
+      MODEL_RUN_ID: 3fd9261b86454c88a3e3803d8dd7430b
+      DEVICE: cpu
+    volumes:
+      - ./models:/app/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 15s
+      timeout: 7s
+      retries: 5
+      start_period: 60s

@@ -1,0 +1,4 @@
+*
+!Dockerfile
+!train.py
+!requirements-train.txt

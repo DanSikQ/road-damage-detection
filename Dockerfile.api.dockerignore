@@ -1,0 +1,5 @@
+*
+!Dockerfile.api
+!api.py
+!index.html
+!requirements-api.txt
